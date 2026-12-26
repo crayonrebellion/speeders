@@ -1,0 +1,12 @@
+# Build output
+target/
+build/
+
+# Signing files must never be in git
+*.p8
+*.p12
+*.cer
+*.provisionprofile
+
+# macOS
+.DS_Store
