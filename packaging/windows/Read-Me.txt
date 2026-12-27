@@ -1,0 +1,14 @@
+SPEEDERS
+
+A car race for the whole family on one keyboard.
+
+1. Extract all files from the zip file.
+2. Open "Speeders.exe".
+3. Windows can show the message "Windows protected your PC", because the program has no signature.
+   Click "More info", and then click "Run anyway".
+
+The game needs 64-bit Windows 10 or later, and a graphics driver for DirectX 12 or Vulkan.
+Press F11 to change to full screen.
+
+The game saves the players and the progress in %APPDATA%\Speeders.
+If the game does not start, the file last-problem.txt in that folder contains the reason.

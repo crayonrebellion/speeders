@@ -14,7 +14,7 @@ use winit::dpi::{LogicalPosition, LogicalSize, PhysicalPosition};
 use winit::event::{ElementState, KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{KeyCode, ModifiersState, PhysicalKey};
-use winit::window::{Fullscreen, Window, WindowAttributes, WindowId};
+use winit::window::{Fullscreen, Icon, Window, WindowAttributes, WindowId};
 
 /// The time between two tests of a window that nobody can see.
 const HIDDEN_TIME: Duration = Duration::from_millis(100);
@@ -41,9 +41,16 @@ pub struct App {
     pub starts_full_screen: bool,
 }
 
+/// The picture for the task bar of Windows and Linux. A Mac uses the icon of the app.
+fn icon() -> Option<Icon> {
+    let picture = image::load_from_memory(include_bytes!("../assets/window.png")).ok()?.into_rgba8();
+    let (width, height) = picture.dimensions();
+    Icon::from_rgba(picture.into_raw(), width, height).ok()
+}
+
 /// Selects the size and the place of the window. The window must be visible on one of the present screens.
 fn attributes(event_loop: &ActiveEventLoop, place: Option<Place>) -> WindowAttributes {
-    let attributes = Window::default_attributes().with_title(NAME).with_min_inner_size(LogicalSize::new(960.0, 640.0));
+    let attributes = Window::default_attributes().with_title(NAME).with_min_inner_size(LogicalSize::new(960.0, 640.0)).with_window_icon(icon());
     let (width, height) = place.map_or((1440.0, 960.0), |p| p.size);
     let screens: Vec<_> = event_loop.available_monitors().collect();
     let corner = place.and_then(|p| p.corner).filter(|(x, y)| {

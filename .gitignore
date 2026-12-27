@@ -1,6 +1,7 @@
 # Build output
 target/
-build/
+packaging/out/
+/dist/
 
 # Signing files must never be in git
 *.p8

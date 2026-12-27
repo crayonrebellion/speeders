@@ -1,0 +1,12 @@
+SPEEDERS
+
+A car race for the whole family on one keyboard.
+
+1. Extract the archive.
+2. Open the program "speeders", or start it in a terminal: ./speeders
+
+The game needs a 64-bit Linux system with X11 or Wayland, ALSA, and a Vulkan or OpenGL driver.
+Press F11 to change to full screen.
+
+The game saves the players and the progress in ~/.config/Speeders.
+If the game does not start, the file last-problem.txt in that folder contains the reason.

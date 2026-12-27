@@ -1,6 +1,6 @@
 # Speeders
 
-A family car race for up to 6 people on one keyboard. It is a desktop app in Rust with wgpu, winit, egui, and cpal. All tracks, shapes, sounds, and songs come from code. The only asset files are the fonts.
+A family car race for up to 6 people on one keyboard. It is a desktop app in Rust with wgpu, winit, egui, and cpal. All tracks, shapes, sounds, and songs come from code. The only asset files are the fonts and the icons, and the game draws its own icons.
 
 ## Parts
 
@@ -9,10 +9,11 @@ A family car race for up to 6 people on one keyboard. It is a desktop app in Rus
   - `track.rs` and `land.rs` make the road and the land. `race.rs` has the powers and the events. `bot.rs` drives.
   - `progress.rs` has the rule that opens a biome.
 - `crates/audio`: the sounds, the engines, and the four songs.
-- `app`: the window, the menus, and the 3D pictures.
+- `crates/app`: the window, the menus, and the 3D pictures.
   - `session.rs` is the state of the game: screens, keys, and events. It does not draw.
   - `ui.rs` draws the menus and the signs in the race. The design size is 1280 x 860, and all sizes multiply by `k`.
   - `renderer.rs` and `world.wgsl` draw the 3D pictures. `shapes.rs` makes the cars and the scenery. `palette.rs` has the colors of each biome.
+- `packaging`: the files for the players. `macos/build.sh` makes the Mac app. `build.sh` makes the programs for Windows and Linux in a container.
 
 ## Commands
 
@@ -22,11 +23,21 @@ cargo clippy --workspace --all-targets
 cargo run -p speeders --example snapshots -- <folder> [part of a name]
 cargo run -p speeders --example snapshots -- <folder> speed
 cargo run --release -p speeders-rules --example balance -- [folder]
+cargo run -p speeders --example icon
+python3 packaging/licenses.py
+packaging/macos/build.sh [--notarize]
+packaging/build.sh [windows] [linux]
+packaging/build.sh tests
 ```
 
 - `snapshots` clicks through the game without a window and writes an image of each screen. Look at the images after each change of the menus or the pictures.
 - `speed` measures the time of a picture with six views.
 - `balance` races bots on all tracks and writes `targets.in` again. Run it after each change of the cars, the tracks, or the powers. Then run the tests.
+- `icon` draws the icons in `crates/app/assets` again. Run it after a change of the cars.
+- `licenses.py` writes the licenses page again. Run it after each change of `Cargo.lock`.
+- The two `build.sh` scripts write to `dist/`, and git ignores this folder. With `tests`, the second script runs the tests and the game on Linux, and writes the results to `packaging/out/tests`.
+- `.github/workflows/release.yml` makes the same files on GitHub. It starts after each change of the game on `main`. A tag such as `v0.1.0` puts them in a GitHub release. The user runs `scripts/set-secrets.sh` to store the secrets.
+- Loose Threads and Glimmerdeep have the same build scripts. Keep the three games equal.
 
 ## Conventions
 

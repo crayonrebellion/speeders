@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["app", "crates/*"]
+members = ["crates/*"]
 
 [workspace.package]
 # The version that players see. A release changes only this line.
