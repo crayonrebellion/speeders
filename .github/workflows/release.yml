@@ -4,7 +4,7 @@ name: Release
 # A tag such as v1.2.0 also puts the files in a GitHub release.
 # A change of the game on main and a manual start make only the files. They stay on the page of the run for 30 days.
 # Without the secrets of Apple, the Mac app is only for tests. A release needs the secrets.
-# README.md explains the release and the secrets.
+# docs/6-Build-and-Share.md explains the release and the secrets.
 
 on:
   push:

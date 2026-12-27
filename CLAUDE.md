@@ -13,6 +13,7 @@ A family car race for up to 6 people on one keyboard. It is a desktop app in Rus
   - `session.rs` is the state of the game: screens, keys, and events. It does not draw.
   - `ui.rs` draws the menus and the signs in the race. The design size is 1280 x 860, and all sizes multiply by `k`.
   - `renderer.rs` and `world.wgsl` draw the 3D pictures. `shapes.rs` makes the cars and the scenery. `palette.rs` has the colors of each biome.
+- `docs`: the guide for the players, and the page for the build and the release. Change it together with the game. The numbers of the powers come from `power.rs` and `race.rs`.
 - `packaging`: the files for the players. `macos/build.sh` makes the Mac app. `build.sh` makes the programs for Windows and Linux in a container.
 
 ## Commands
@@ -46,4 +47,5 @@ packaging/build.sh tests
 - `Race::new` makes the same race from the same seed. Do not use the time or another source of random numbers in the rules.
 - Only persons can beat a time or win for the family. A bot in the first place takes the win.
 - Settings and records on the computers of the players must stay readable. Give each new field a default.
+- `README.md` is short. Put the details in `docs`.
 - Write all texts and comments in short, simple sentences.
