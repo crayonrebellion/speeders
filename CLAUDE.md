@@ -37,8 +37,9 @@ packaging/build.sh tests
 - `icon` draws the icons in `crates/app/assets` again. Run it after a change of the cars.
 - `licenses.py` writes the licenses page again. Run it after each change of `Cargo.lock`.
 - The two `build.sh` scripts write to `dist/`, and git ignores this folder. With `tests`, the second script runs the tests and the game on Linux, and writes the results to `packaging/out/tests`.
-- `.github/workflows/release.yml` makes the same files on GitHub. It starts after each change of the game on `main`. A tag such as `v0.1.0` puts them in a GitHub release. The user runs `scripts/set-secrets.sh` to store the secrets.
-- Loose Threads and Glimmerdeep have the same build scripts. Keep the three games equal.
+- `.github/workflows/release.yml` makes the same files on GitHub. It starts after each change of the game on `main`. A manual start with **Make a release** or a tag such as `v0.1.0` puts them in a GitHub release. Do this only when the user asks for a release. The user runs `scripts/set-secrets.sh` to store the secrets.
+- `.github/workflows/tests.yml` runs all tests on the three systems.
+- Loose Threads and Glimmerdeep have the same build scripts and the same workflows. Keep the three games equal.
 
 ## Conventions
 
