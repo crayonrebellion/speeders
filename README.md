@@ -17,7 +17,7 @@ The folder [docs](docs/README.md) shows all options: the keys, the cars, the spe
 
 ## Requirements
 
-- macOS 14 or later on a Mac with Apple silicon, Windows 10 or later, or 64-bit Linux
+- macOS 14 or later on a Mac with Apple silicon, Windows 10 or later, or 64-bit Linux. Windows and Linux can have an Intel, AMD, or ARM processor.
 - Rust from <https://rustup.rs>, only to build the game
 - Docker, only to make the files for Windows and Linux on a Mac, and to run all tests
 

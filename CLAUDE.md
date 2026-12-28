@@ -40,8 +40,8 @@ packaging/test.sh [macos] [linux] [windows]
 - `clippy` must report nothing. `packaging/test.sh` stops at each warning.
 - `licenses.py` writes the licenses page again. Run it after each change of `Cargo.lock`. Each new library needs a license that permits use in a closed program.
 - The two `build.sh` scripts write to `dist/`, and git ignores this folder.
-- `packaging/test.sh` runs all tests on this Mac for macOS, Linux, and Windows. Linux uses a container, and Windows uses Wine in a container. The results are in `packaging/out/tests`. Run it before each release.
-- Wine is not the real Windows. It does not test the graphics or the sound output there.
+- `packaging/test.sh` runs all tests on this Mac for macOS, Linux, and Windows. Linux uses a container, and Windows uses Wine in a container. Both run only ARM programs, because the processor of the Mac is ARM too. The results are in `packaging/out/tests`. Run it before each release.
+- `packaging/build.sh` makes Intel and ARM files for Windows and Linux. No test runs the Intel files. Wine is not the real Windows. It does not test the graphics or the sound output there.
 - `.github/workflows/release.yml` makes the files on GitHub. It starts only by hand or with a tag, because the minutes on GitHub cost money. Do not add tests or other automatic starts to GitHub. The user runs `scripts/set-secrets.sh` to store the secrets.
 
 ## Keep the three games equal
@@ -75,14 +75,14 @@ Make a release only when the user asks for it. GitHub Actions costs money, so al
 4. Run `packaging/test.sh`. It tests the game on macOS, Linux, and Windows. Start it in the background, because it needs some minutes, and more than an hour if the container has no saved results. All three systems must pass. If a test fails, correct the problem and run the script again. Do not make a release with a failed test.
 5. Open a pull request, and ask the user to merge it. Then run `git switch main` and `git pull --ff-only`.
 6. If `main` has other new changes now, run `packaging/test.sh` again. The tests must see the same code as the release.
-7. Start the release on GitHub. The workflow makes the tag, the three files, and the release:
+7. Start the release on GitHub. The workflow makes the tag, the five files, and the release:
 
    ```bash
    GH_TOKEN=$(gh auth token --user vucetica) gh workflow run release.yml --repo vucetica/speeders -f release=true
    ```
 
 8. Wait for the run in the background with `gh run watch <id> --interval 60 --exit-status`.
-9. Run `gh release view vX.Y.Z --repo vucetica/speeders` with the number of the new version. The release must have one file each for macOS, Windows, and Linux.
+9. Run `gh release view vX.Y.Z --repo vucetica/speeders` with the number of the new version. The release must have five files: one for macOS, two for Windows, and two for Linux.
 10. Give the user the link to the release. If the name of the Mac file contains `test`, tell the user that the secrets of Apple are missing.
 
 Do not move or use a tag again. If a release has a defect, make a new release with a higher patch number.

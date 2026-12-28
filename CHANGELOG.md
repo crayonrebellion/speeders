@@ -10,7 +10,7 @@ This file lists the important changes to Speeders. The newest version is at the 
 - 10 biomes with 50 races, and a time to beat in each race.
 - Six types of cars, with paint, roofs, and special powers.
 - Four original songs.
-- Programs for macOS, Windows, and Linux.
+- Programs for macOS, Windows, and Linux. Windows and Linux each have one file for Intel and AMD processors, and one file for ARM processors.
 
 ### Changed
 

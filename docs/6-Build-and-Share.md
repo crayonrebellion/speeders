@@ -26,23 +26,25 @@ Run these commands on a Mac with Apple silicon. They write the files to the fold
 | --- | --- |
 | `packaging/macos/build.sh` | The signed app for this Mac: `Speeders X.Y.app` |
 | `packaging/macos/build.sh --notarize` | Apple also checks the app. The file `Speeders-X.Y-macOS.zip` is for other Macs. |
-| `packaging/build.sh` | `Speeders-X.Y-Windows.zip` and `Speeders-X.Y-Linux.tar.gz`. It needs Docker. |
-| `packaging/build.sh windows` | Only the file for Windows. The word `linux` makes only the file for Linux. |
+| `packaging/build.sh` | Four files: Windows and Linux, each for Intel and ARM processors. It needs Docker. |
+| `packaging/build.sh windows` | Only the two files for Windows. The word `linux` makes only the two files for Linux. |
 | `packaging/test.sh` | All tests for macOS, Linux, and Windows on this Mac. The results are in `packaging/out/tests`. It needs Docker. Add `macos`, `linux`, or `windows` to test only one system. |
 | `cargo run -p speeders --example icon` | Draws the icons of the game again |
 | `python3 packaging/licenses.py` | Makes the page with the licenses again. Run it after each change of `Cargo.lock`. It stops if a library has an unknown license. |
 
 The option `--notarize` uses the saved sign-in for `notarytool` with the name `glimmerdeep`. The Mac must stay unlocked during the check.
 
-The Windows tests use the program Wine in a container. The command starts a small container system with the name `games` for it, and stops it at the end. Wine is not the real Windows. It does not test the graphics or the sound output. Start a new version one time on a Windows computer before you share it.
+The tests for Linux and Windows run in a container, and Wine runs the Windows programs there. These tests use only ARM programs, because the processor of the Mac is ARM too. The Intel files have the same code, but no test runs them. Wine is not the real Windows. It does not test the graphics or the sound output. Start a new version one time on a Windows computer with an Intel or AMD processor before you share it.
 
 ## Release on GitHub
 
 A release is a page on GitHub with the files for the three systems:
 
 - `Speeders-X.Y-macOS.zip`
-- `Speeders-X.Y-Windows.zip`
-- `Speeders-X.Y-Linux.tar.gz`
+- `Speeders-X.Y-Windows-Intel.zip` and `Speeders-X.Y-Windows-ARM.zip`
+- `Speeders-X.Y-Linux-Intel.tar.gz` and `Speeders-X.Y-Linux-ARM.tar.gz`
+
+The Intel files are also for AMD processors.
 
 Claude can do these steps for you, because `CLAUDE.md` contains them. Ask Claude to make a release.
 
@@ -84,7 +86,7 @@ The newest certificate ends on 2028-01-27. Make a new one before this date, and 
 
 ## Builds without a release
 
-GitHub Actions costs money, so nothing starts automatically. To make the three files without a release, click **Run workflow** and do not select **Make a release**. The files are at the end of the page of the run, below **Artifacts**, for 30 days.
+GitHub Actions costs money, so nothing starts automatically. To make the five files without a release, click **Run workflow** and do not select **Make a release**. The files are at the end of the page of the run, below **Artifacts**, for 30 days.
 
 ## Problems
 
