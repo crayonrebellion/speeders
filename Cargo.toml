@@ -14,6 +14,7 @@ speeders-audio = { path = "crates/audio" }
 speeders-rules = { path = "crates/rules" }
 glam = { version = "0.34", features = ["bytemuck"] }
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 
 # The tests drive many races with bots, so they need fast code.
 [profile.dev]

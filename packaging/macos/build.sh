@@ -1,5 +1,7 @@
 #!/bin/zsh
 # Builds the app for macOS, signs it with the Developer ID certificate, and writes it to the folder "dist" of this repository.
+# This file is the same in Glimmerdeep, Loose Threads, and Speeders. Change it in all three games.
+#
 # The variable OUTPUT selects a different folder.
 # With --notarize, Apple also checks the app, and the script writes a zip file for other Macs.
 # With --test, the app has no certificate, and the zip file is only for tests. GitHub uses this when the secrets do not exist.
@@ -7,7 +9,9 @@
 # On GitHub, the variables ASC_KEY_FILE, ASC_KEY_ID, and ASC_ISSUER_ID replace the saved sign-in.
 set -euo pipefail
 cd "${0:A:h}/../.."
-name="Speeders" file=Speeders program=speeders id=us.vucetic.speeders oldest=12.0
+source packaging/game.sh
+# The oldest version of macOS that the game supports. The guide in the folder docs also contains it.
+oldest=14.0
 output=${${OUTPUT:-dist}:A}
 [[ $# == 0 || "$*" == (--notarize|--test) ]] || { echo "usage: packaging/macos/build.sh [--notarize | --test]" >&2; exit 1; }
 version=$(awk -F'"' '/^version/ { print $2; exit }' Cargo.toml)
@@ -40,6 +44,7 @@ iconutil --convert icns "$icons" --output "$resources/AppIcon.icns"
 cp packaging/licenses.html "$resources/Credits.html"
 codesign --force --options runtime $timestamp --sign "$identity" "$app"
 codesign --verify --strict "$app"
+packaging/macos/check-app.sh "$app"
 if [[ "${1:-}" == --notarize ]]; then
     zip="$output/$file-$short-macOS.zip"
     ditto -c -k --keepParent "$app" "$work/app.zip"

@@ -1,7 +1,9 @@
 #!/bin/bash
 # Starts the game in a real window, starts a race with the keyboard, changes to full screen, and closes the window.
 # A graphics device in software is slow, so each step waits for some seconds.
-# Usage: xvfb-run bash window-test.sh <program> <folder for the images>
+# Usage: packaging/linux/window-test.sh <program> <folder for the images>
+# A computer without a screen gets one in memory.
+[[ -n "${DISPLAY:-}" ]] || exec xvfb-run -s "-screen 0 1000x700x24" bash "$0" "$@"
 program=$1 out=$2
 export XDG_CONFIG_HOME=$(mktemp -d)
 # Full screen needs a window manager.

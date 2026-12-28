@@ -4,20 +4,22 @@
 
 | System | Needs |
 | --- | --- |
-| macOS | Version 12 or later, Apple silicon |
+| macOS | Version 14 or later, Apple silicon |
 | Windows | Version 10 or later, 64-bit, DirectX 12 or Vulkan |
 | Linux | 64-bit Intel or AMD processor, glibc 2.35 or later, X11 or Wayland, ALSA, Vulkan or OpenGL |
 
 ## Install
 
+The letters `X.Y` are the version of the game.
+
 | System | File | Steps |
 | --- | --- | --- |
-| macOS | `Speeders-0.1-macOS.zip` | Open the zip file. Move **Speeders 0.1** to the Applications folder, and open it. |
-| Windows | `Speeders-0.1-Windows.zip` | Extract all files. Then open **Speeders.exe**. |
-| Linux | `Speeders-0.1-Linux.tar.gz` | Extract all files. Then start **speeders**. |
+| macOS | `Speeders-X.Y-macOS.zip` | Open the zip file. Move **Speeders X.Y** to the Applications folder, and open it. |
+| Windows | `Speeders-X.Y-Windows.zip` | Extract all files. Then open **Speeders.exe**. |
+| Linux | `Speeders-X.Y-Linux.tar.gz` | Extract all files. Then start **speeders**. |
 
 - **Windows** can show the message **Windows protected your PC**, because the program has no signature. Click **More info**, and then click **Run anyway**.
-- **macOS** blocks the file with the name `Speeders-0.1-macOS-test.zip`, because Apple did not check it. Try to open the app one time. Then open **System Settings**, **Privacy & Security**, and click **Open Anyway**.
+- **macOS** blocks the file with the name `Speeders-X.Y-macOS-test.zip`, because Apple did not check it. Try to open the app one time. Then open **System Settings**, **Privacy & Security**, and click **Open Anyway**.
 
 ## The saved progress
 

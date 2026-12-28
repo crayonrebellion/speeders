@@ -17,16 +17,17 @@ The folder [docs](docs/README.md) shows all options: the keys, the cars, the spe
 
 ## Requirements
 
-- macOS 12 or later on a Mac with Apple silicon, Windows 10 or later, or 64-bit Linux
+- macOS 14 or later on a Mac with Apple silicon, Windows 10 or later, or 64-bit Linux
 - Rust from <https://rustup.rs>, only to build the game
-- Docker, only to make the files for Windows and Linux on a Mac
+- Docker, only to make the files for Windows and Linux on a Mac, and to run all tests
 
 ## Build
 
 | Command | Result |
 | --- | --- |
 | `cargo run --release` | Starts the game |
-| `cargo test --workspace` | Runs all tests |
+| `cargo test --workspace` | Runs the tests on this computer |
+| `./packaging/test.sh` | Runs all tests for macOS, Linux, and Windows on a Mac |
 | `./packaging/macos/build.sh` | Makes the signed app for this Mac in the folder `dist` |
 | `./packaging/macos/build.sh --notarize` | Apple also checks the app. It also makes a zip file for other Macs. |
 | `./packaging/build.sh` | Makes the files for Windows and Linux in the folder `dist` |
@@ -42,6 +43,8 @@ The page [6. Build and share the game](docs/6-Build-and-Share.md) shows all the 
 | `crates/rules` | The rules of the game: tracks, cars, powers, bots, and progress |
 | `crates/audio` | The sounds, the engines, and the songs |
 | `docs` | Instructions for players and for the person who makes the game |
-| `packaging` | Scripts and files for each system: `macos`, `windows`, and `linux` |
-| `scripts` | The script that stores the secrets for a release on GitHub |
+| `packaging` | Scripts and files for each system: `macos`, `windows`, and `linux`. The file `game.sh` has the name of the game. |
+| `scripts` | The scripts for the Git account and for the secrets of a release on GitHub |
 | `dist` | The files for the players, after a build. Git ignores this folder. |
+
+[CHANGELOG.md](CHANGELOG.md) lists the changes of each version.
