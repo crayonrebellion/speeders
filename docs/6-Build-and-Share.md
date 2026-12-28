@@ -80,7 +80,7 @@ Do these steps one time:
 
 5. Delete the `.p12` file.
 
-The present certificate ends on 2027-02-01. Make a new one before this date, and do the steps again.
+The newest certificate ends on 2028-01-27. Make a new one before this date, and do the steps again.
 
 ## Builds without a release
 

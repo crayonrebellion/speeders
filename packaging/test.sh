@@ -39,6 +39,8 @@ test_windows() {
     local programs="$results/windows/programs" wine
     make windows-test-programs "$programs" "$results/windows/build.txt" || return 1
     if (( $+commands[colima] )); then
+        # The service "oahd" runs on each Mac that has Rosetta.
+        pgrep -q oahd || echo "Rosetta is not on this Mac, so the Windows tests need much more time. This command installs it: softwareupdate --install-rosetta"
         if ! colima status games >/dev/null 2>&1; then
             stop_games=1
             colima start games --cpu 4 --memory 4 --disk 20 --vm-type vz --vz-rosetta --mount none --activate=false >> "$results/windows/build.txt" 2>&1 || return 1
