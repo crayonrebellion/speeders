@@ -28,7 +28,9 @@ Run these commands on a Mac with Apple silicon. They write the files to the fold
 | `packaging/macos/build.sh --notarize` | Apple also checks the app. The file `Speeders-0.1-macOS.zip` is for other Macs. |
 | `packaging/build.sh` | `Speeders-0.1-Windows.zip` and `Speeders-0.1-Linux.tar.gz`. It needs Docker. |
 | `packaging/build.sh windows` | Only the file for Windows. The word `linux` makes only the file for Linux. |
-| `packaging/build.sh tests` | All tests on Linux. The results are in `packaging/out/tests`. |
+| `packaging/test.sh` | All tests for macOS, Linux, and Windows on this Mac. The results are in `packaging/out/tests`. It needs Docker. Add `macos`, `linux`, or `windows` to test only one system. |
+
+The Windows tests use the program Wine in a container. The command starts a small container system with the name `games` for it, and stops it at the end. Wine is not the real Windows, so start a new version one time on a Windows computer before you share it.
 
 The names contain the version from `Cargo.toml`. The option `--notarize` uses the saved sign-in for `notarytool` with the name `glimmerdeep`.
 
@@ -40,15 +42,18 @@ A release is a page on GitHub with the files for the three systems:
 - `Speeders-0.1-Windows.zip`
 - `Speeders-0.1-Linux.tar.gz`
 
+Claude can do these steps for you, because `CLAUDE.md` contains them. Ask Claude to make a release.
+
 Do these steps for each release:
 
 1. Change `version` in `Cargo.toml`, and run `cargo check` to update `Cargo.lock`.
-2. Put the change on `main`.
-3. Open the page [Actions](https://github.com/vucetica/speeders/actions/workflows/release.yml) on GitHub.
-4. Click **Run workflow**, and select **Make a release**. Then click the green button **Run workflow**.
-5. Wait about 15 minutes. The files are then on the page [Releases](https://github.com/vucetica/speeders/releases).
+2. Run `packaging/test.sh`. All tests must pass on the three systems.
+3. Put the change on `main`.
+4. Open the page [Actions](https://github.com/vucetica/speeders/actions/workflows/release.yml) on GitHub.
+5. Click **Run workflow**, and select **Make a release**. Then click the green button **Run workflow**.
+6. Wait about 15 minutes. The files are then on the page [Releases](https://github.com/vucetica/speeders/releases).
 
-This command does the same as steps 3 and 4:
+This command does the same as steps 4 and 5:
 
 ```bash
 gh workflow run release.yml --repo vucetica/speeders -f release=true
@@ -77,8 +82,6 @@ The present certificate ends on 2027-02-01. Make a new one before this date, and
 
 ## Builds without a release
 
-The workflow also makes the three files after each change of the game on `main`. They are at the end of the page of the run, below **Artifacts**, for 30 days.
+GitHub Actions costs money, so nothing starts automatically. To make the three files without a release, click **Run workflow** and do not select **Make a release**. The files are at the end of the page of the run, below **Artifacts**, for 30 days.
 
-The workflow `tests.yml` runs all tests on macOS, Windows, and Linux for each pull request and each change of the game on `main`.
-
-Loose Threads and Glimmerdeep have the same build scripts and the same workflows. Keep the three games equal.
+Loose Threads and Glimmerdeep have the same build scripts and the same workflow. Keep the three games equal.

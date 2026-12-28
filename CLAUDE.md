@@ -28,7 +28,7 @@ cargo run -p speeders --example icon
 python3 packaging/licenses.py
 packaging/macos/build.sh [--notarize]
 packaging/build.sh [windows] [linux]
-packaging/build.sh tests
+packaging/test.sh [macos] [linux] [windows]
 ```
 
 - `snapshots` clicks through the game without a window and writes an image of each screen. Look at the images after each change of the menus or the pictures.
@@ -36,10 +36,33 @@ packaging/build.sh tests
 - `balance` races bots on all tracks and writes `targets.in` again. Run it after each change of the cars, the tracks, or the powers. Then run the tests.
 - `icon` draws the icons in `crates/app/assets` again. Run it after a change of the cars.
 - `licenses.py` writes the licenses page again. Run it after each change of `Cargo.lock`.
-- The two `build.sh` scripts write to `dist/`, and git ignores this folder. With `tests`, the second script runs the tests and the game on Linux, and writes the results to `packaging/out/tests`.
-- `.github/workflows/release.yml` makes the same files on GitHub. It starts after each change of the game on `main`. A manual start with **Make a release** or a tag such as `v0.1.0` puts them in a GitHub release. Do this only when the user asks for a release. The user runs `scripts/set-secrets.sh` to store the secrets.
-- `.github/workflows/tests.yml` runs all tests on the three systems.
-- Loose Threads and Glimmerdeep have the same build scripts and the same workflows. Keep the three games equal.
+- The two `build.sh` scripts write to `dist/`, and git ignores this folder.
+- `packaging/test.sh` runs all tests on this Mac for macOS, Linux, and Windows. Linux uses a container, and Windows uses Wine in a container. The results are in `packaging/out/tests`. Run it before each release.
+- Wine is not the real Windows. It does not test the graphics or the sound output there.
+- `.github/workflows/release.yml` makes the files on GitHub. It starts only by hand or with a tag, because the minutes on GitHub cost money. Do not add tests or other automatic starts to GitHub. The user runs `scripts/set-secrets.sh` to store the secrets.
+- Loose Threads and Glimmerdeep have the same build scripts and the same workflow. Keep the three games equal.
+
+## How to make a release
+
+Make a release only when the user asks for it. GitHub Actions costs money, so all tests run on this Mac, and GitHub only builds the files.
+
+1. Go to the latest `main`. The folder must have no other changes.
+2. Select the new version. New features increase the minor number: `1.0.0` to `1.1.0`. Corrections increase the patch number: `1.1.0` to `1.1.1`. If the present version has no tag, use it. Ask the user if the choice is not clear.
+3. Change `version` in `Cargo.toml`, and run `cargo check` to update `Cargo.lock`. Then search the documents for the old version.
+4. Run `packaging/test.sh`. It tests the game on macOS, Linux, and Windows. Start it in the background, because it needs some minutes, and more than an hour if the container has no saved results. All three systems must pass. If a test fails, correct the problem and run the script again. Do not make a release with a failed test.
+5. Commit the change, and push it to `main`.
+6. If `main` has other new changes now, run `packaging/test.sh` again. The tests must see the same code as the release.
+7. Start the release on GitHub. The workflow makes the tag, the three files, and the release:
+
+   ```bash
+   GH_TOKEN=$(gh auth token --user vucetica) gh workflow run release.yml --repo vucetica/speeders -f release=true
+   ```
+
+8. Wait for the run in the background with `gh run watch <id> --interval 60 --exit-status`.
+9. Run `gh release view vX.Y.Z --repo vucetica/speeders` with the number of the new version. The release must have one file each for macOS, Windows, and Linux.
+10. Give the user the link to the release. If the name of the Mac file contains `test`, tell the user that the secrets of Apple are missing.
+
+Do not move or use a tag again. If a release has a defect, make a new release with a higher patch number.
 
 ## Conventions
 
