@@ -48,3 +48,7 @@ The page [6. Build and share the game](docs/6-Build-and-Share.md) shows all the 
 | `dist` | The files for the players, after a build. Git ignores this folder. |
 
 [CHANGELOG.md](CHANGELOG.md) lists the changes of each version.
+
+## License
+
+Speeders has the [MIT license](LICENSE). The fonts have the SIL Open Font License, and its text is in `crates/app/fonts`. The file `packaging/licenses.html` has the licenses of the libraries.

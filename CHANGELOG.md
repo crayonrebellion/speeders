@@ -4,6 +4,10 @@ This file lists the important changes to Speeders. The newest version is at the 
 
 ## [Unreleased]
 
+### Changed
+
+- Speeders is now open source with the MIT license.
+
 ## [0.1.0] - 2026-12-28
 
 ### Added
