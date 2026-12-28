@@ -8,6 +8,8 @@ A car race for the whole family on one keyboard.
    Click "More info", and then click "Run anyway".
 
 The game needs 64-bit Windows 10 or later, and a graphics driver for DirectX 12 or Vulkan.
+There is one file for Intel and AMD processors, and one file for ARM processors.
+If Windows cannot run the program on your PC, get the other file.
 Press F11 to change to full screen.
 
 The game saves the players and the progress in %APPDATA%\Speeders.

@@ -5,7 +5,13 @@ A car race for the whole family on one keyboard.
 1. Extract the archive.
 2. Open the program "speeders", or start it in a terminal: ./speeders
 
-The game needs a 64-bit Linux system with X11 or Wayland, ALSA, and a Vulkan or OpenGL driver.
+There is one file for Intel and AMD processors, and one file for ARM processors.
+The command "uname -m" shows aarch64 for an ARM processor.
+
+The game needs a 64-bit Linux system with glibc 2.35 or later, X11 or Wayland, ALSA, and a Vulkan or OpenGL driver.
+If a library is missing on Ubuntu or Debian, use this command:
+  sudo apt install libasound2 libvulkan1 mesa-vulkan-drivers libxkbcommon-x11-0
+(Ubuntu 24.04 and Debian 13 use the name libasound2t64 in place of libasound2.)
 Press F11 to change to full screen.
 
 The game saves the players and the progress in ~/.config/Speeders.

@@ -1,7 +1,9 @@
 #!/bin/bash
 # Starts the game in a real window, starts a race with the keyboard, changes to full screen, and closes the window.
 # A graphics device in software is slow, so each step waits for some seconds.
-# Usage: xvfb-run bash window-test.sh <program> <folder for the images>
+# Usage: packaging/linux/window-test.sh <program> <folder for the images>
+# A computer without a screen gets one in memory.
+[[ -n "${DISPLAY:-}" ]] || exec xvfb-run -s "-screen 0 1000x700x24" bash "$0" "$@"
 program=$1 out=$2
 export XDG_CONFIG_HOME=$(mktemp -d)
 # Full screen needs a window manager.
@@ -44,8 +46,12 @@ step F11 10 full
 eval "$(xdotool getwindowgeometry --shell "$window")"
 echo "full screen: $WIDTH x $HEIGHT"
 [[ "$WIDTH $HEIGHT" == "$(xdotool getdisplaygeometry)" ]] || fail "the window does not fill the screen"
-xdotool key alt+F4
-for _ in $(seq 60); do sleep 0.5; runs || break; done
+# A busy computer can lose a key, so the test presses the keys again after 5 seconds.
+for try in $(seq 6); do
+    xdotool windowactivate "$window" key alt+F4
+    for _ in $(seq 10); do sleep 0.5; runs || break 2; done
+done
+echo "the game got the keys to close $try times"
 runs && fail "the game did not stop"
 wait $game; code=$?
 (( code == 0 )) || fail "the game stopped with the code $code"

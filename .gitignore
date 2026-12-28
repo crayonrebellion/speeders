@@ -1,13 +1,34 @@
-# Build output
+# This file is the same in Glimmerdeep, Loose Threads, and Speeders. Change it in all three games.
+
+# Build results
 target/
-packaging/out/
+/packaging/out/
 /dist/
 
-# Signing files must never be in git
+# Saved worlds of Glimmerdeep, and their backups
+*.glimmer
+*.glimmer-shm
+*.glimmer-wal
+*.backups/
+
+# Secrets: certificates, keys, and passwords
+.env
+.env.*
+!.env.example
 *.p8
 *.p12
+*.pfx
+*.pem
+*.key
 *.cer
 *.provisionprofile
 
-# macOS
+# Files of the operating system
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Files of code editors
+.idea/
+.vscode/
+*.swp

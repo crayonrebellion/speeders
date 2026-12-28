@@ -155,7 +155,7 @@ pub fn alert(text: &str) {
     }
 }
 
-/// The library winit uses two private functions of macOS to blur the area behind a window, and the App Store refuses them.
+/// The library winit uses two private functions of macOS to blur the area behind a window. A new version of macOS can remove such functions.
 /// The game does not blur this area. These empty functions take their place, so the program does not import the private ones.
 #[unsafe(no_mangle)]
 extern "C" fn CGSMainConnectionID() -> *mut std::ffi::c_void {
