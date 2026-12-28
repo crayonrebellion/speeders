@@ -4,6 +4,8 @@ This file lists the important changes to Speeders. The newest version is at the 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
 ### Added
 
 - Races for up to six people on one keyboard, with people and bots.
@@ -16,4 +18,5 @@ This file lists the important changes to Speeders. The newest version is at the 
 
 - The Mac app needs macOS 14 or later.
 
-[Unreleased]: https://github.com/vucetica/speeders/commits/main
+[Unreleased]: https://github.com/vucetica/speeders/compare/v0.1.0...main
+[0.1.0]: https://github.com/vucetica/speeders/releases/tag/v0.1.0
