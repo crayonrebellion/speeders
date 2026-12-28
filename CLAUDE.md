@@ -38,7 +38,7 @@ packaging/test.sh [macos] [linux] [windows]
 - `balance` races bots on all tracks and writes `targets.in` again. Run it after each change of the cars, the tracks, or the powers. Then run the tests.
 - `icon` draws the icons in `crates/app/assets` again. Run it after a change of the cars.
 - `clippy` must report nothing. `packaging/test.sh` stops at each warning.
-- `licenses.py` writes the licenses page again. Run it after each change of `Cargo.lock`. Each new library needs a license that permits use in a closed program.
+- `licenses.py` writes the licenses page again. Run it after each change of `Cargo.lock`. The game has the MIT license. Each new library needs a license from the list `allowed` in this script.
 - The two `build.sh` scripts write to `dist/`, and git ignores this folder.
 - `packaging/test.sh` runs all tests on this Mac for macOS, Linux, and Windows. Linux uses a container, and Windows uses Wine in a container. Both run only ARM programs, because the processor of the Mac is ARM too. The results are in `packaging/out/tests`. Run it before each release.
 - `packaging/build.sh` makes Intel and ARM files for Windows and Linux. No test runs the Intel files. Wine is not the real Windows. It does not test the graphics or the sound output there.
