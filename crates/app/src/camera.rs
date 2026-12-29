@@ -75,7 +75,10 @@ pub fn flight(race: &Race, time: f32) -> Camera {
     let track = &race.track;
     let along = time * 13.0;
     let at = |along: f32, side: f32, up: f32| {
-        let p = track.place(along, side);
+        // `place` gives the nearest sample. The camera needs the way between two samples, because a jump of one meter is visible.
+        let part = along / track.step;
+        let sample = |i: f32| track.place(i * track.step, side);
+        let p = sample(part.floor()).lerp(sample(part.floor() + 1.0), part.fract());
         vec3(p.x, race.land.height(p, side.abs() - track.half_width) + up, p.y)
     };
     // The mean of some points gives a smooth way.

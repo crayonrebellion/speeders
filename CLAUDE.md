@@ -34,7 +34,7 @@ packaging/test.sh [macos] [linux] [windows]
 ```
 
 - `snapshots` clicks through the game without a window and writes an image of each screen. Look at the images after each change of the menus or the pictures.
-- `speed` measures the time of a picture with six views.
+- `speed` measures the time of a picture with six views, and the time in a full screen.
 - `balance` races bots on all tracks and writes `targets.in` again. Run it after each change of the cars, the tracks, or the powers. Then run the tests.
 - `icon` draws the icons in `crates/app/assets` again. Run it after a change of the cars.
 - `clippy` must report nothing. `packaging/test.sh` stops at each warning.

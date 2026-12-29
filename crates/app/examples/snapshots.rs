@@ -2,7 +2,7 @@
 //!
 //! Usage: `cargo run -p speeders --example snapshots -- <folder> [part of a name]`
 //! The second value selects the images, for example `race` or `biome`.
-//! The value `speed` writes no images and measures the time of a picture with six views.
+//! The value `speed` writes no images. It measures the time of a picture with six views, and the time in a full screen.
 
 use egui::{Event, Modifiers, PointerButton, Pos2, RawInput, Rect, pos2, vec2};
 use speeders::screen::{Interface, Screen};
@@ -227,6 +227,27 @@ fn main() {
                 s.screen.render(&s.session, interface, size).expect("The device draws a picture.");
             }
             println!("{persons} views, biome {}: {:.1} ms for each picture.", biome + 1, start.elapsed().as_secs_f32() * 1000.0 / 40.0);
+        }
+        // A full screen with many pixels. A picture must be ready in 16 ms.
+        s.size = (2560.0, 1440.0);
+        s.points = 2.0;
+        for (name, persons) in [("The start screen", 0), ("One view", 1), ("Six views", 6)] {
+            s.race(RaceId::new(0, 4), persons, 6 - persons);
+            if persons == 0 {
+                s.session.show_players();
+            }
+            s.play(8.0);
+            let mut times: Vec<f32> = (0..60)
+                .map(|_| {
+                    let start = Instant::now();
+                    s.play(1.0 / 60.0);
+                    let interface = s.frame(vec![]);
+                    s.screen.render(&s.session, interface, (5120, 2880)).expect("The device draws a picture.");
+                    start.elapsed().as_secs_f32() * 1000.0
+                })
+                .collect();
+            times.sort_by(f32::total_cmp);
+            println!("{name}, full screen: usually {:.1} ms for each picture.", times[30]);
         }
     }
     println!("All screens work. Time: {:.1} seconds.", started.elapsed().as_secs_f32());

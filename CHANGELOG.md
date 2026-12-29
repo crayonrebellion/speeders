@@ -7,6 +7,11 @@ This file lists the important changes to Speeders. The newest version is at the 
 ### Changed
 
 - Speeders is now open source with the MIT license.
+- The game is faster on very large screens. The 3D picture there has fewer pixels, and the menus stay sharp.
+
+### Fixed
+
+- The race behind the menus moves smoothly now.
 
 ## [0.1.0] - 2026-12-28
 

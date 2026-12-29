@@ -1,7 +1,7 @@
 //! Opens the graphics device, and draws the race and the interface into one texture.
 
 use crate::NAME;
-use crate::renderer::Renderer;
+use crate::renderer::{Renderer, picture_size};
 use crate::session::Session;
 use egui::{ClippedPrimitive, TextureId, TexturesDelta};
 use egui_wgpu::{RendererOptions, ScreenDescriptor};
@@ -82,8 +82,9 @@ impl Screen {
             self.ui.update_texture(&self.device, &self.queue, *id, changes);
         }
         let mut encoder = self.device.create_command_encoder(&Default::default());
-        self.world.prepare(&self.device, &self.queue, &mut encoder, &session.scene(size), size);
-        self.world.draw(&mut encoder, view);
+        let small = picture_size(size);
+        self.world.prepare(&self.device, &self.queue, &mut encoder, &session.scene(small), small, size);
+        self.world.draw(&self.device, &mut encoder, view);
         let screen = ScreenDescriptor { size_in_pixels: [size.0, size.1], pixels_per_point: interface.points };
         let mut commands = self.ui.update_buffers(&self.device, &self.queue, &mut encoder, &interface.shapes, &screen);
         {
