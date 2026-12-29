@@ -4,8 +4,15 @@ This file lists the important changes to Speeders. The newest version is at the 
 
 ## [Unreleased]
 
+### Added
+
+- The game looks for a new version when it starts. You can update it with one click, or skip the version.
+- Windows has a normal installer. It puts the game in the Start menu, and it can also remove the game.
+
 ### Changed
 
+- The Mac game comes in a disk image. Drag the game to the Applications folder.
+- The Linux game is one AppImage file. You do not extract it.
 - Speeders is now open source with the MIT license.
 - The game is faster on very large screens. The 3D picture there has fewer pixels, and the menus stay sharp.
 

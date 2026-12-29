@@ -3,6 +3,7 @@
 use speeders_audio::Audio;
 use speeders::session::Session;
 use speeders::settings::{Store, folder};
+use speeders::update::Updates;
 use speeders::window::App;
 use speeders::NAME;
 use std::io::Write;
@@ -14,7 +15,9 @@ fn main() {
         write_problem(&format!("{facts}\n{}", std::backtrace::Backtrace::force_capture()));
         usual(facts);
     }));
-    let mut app = App::new(Session::new(Store::usual(), Audio::new()));
+    let mut session = Session::new(Store::usual(), Audio::new());
+    session.updates = Updates::start(session.settings.skipped_version.clone());
+    let mut app = App::new(session);
     app.starts_full_screen = std::env::args().any(|a| a == "--full-screen");
     if let Err(problem) = app.run() {
         write_problem(&problem);

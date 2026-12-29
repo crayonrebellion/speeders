@@ -4,6 +4,7 @@ use crate::screen::{self, Interface, Screen};
 use crate::session::Session;
 use crate::settings::{Key, Place};
 use crate::ui::{self, Wish};
+use crate::update::Step;
 use crate::NAME;
 use egui::ViewportId;
 use std::sync::Arc;
@@ -278,6 +279,12 @@ impl ApplicationHandler for App {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        // This is not in the interface, because a hidden window does not draw the interface.
+        if self.session.updates.step() == Step::Installed {
+            self.session.updates.start_again();
+            self.session.updates.close();
+            return self.quit(event_loop);
+        }
         let Some(view) = &self.view else { return };
         if self.is_hidden {
             // Without this pause, a hidden window uses a complete processor core.

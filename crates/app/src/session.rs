@@ -8,6 +8,7 @@ use crate::palette::palette;
 use crate::renderer::{Area, Scene};
 use crate::settings::{Action, Key, Player, Role, Settings, Store};
 use crate::shapes::{Rgb, hex};
+use crate::update::{Step, Updates};
 use glam::{Vec3, vec3};
 use speeders_audio::{Audio, Effect as Sound, Engine, Track as Song};
 use speeders_rules::{Biome, CARS, Entry, Event, Input, Pass, Phase as RacePhase, Power, Race, RaceId, Random, Result, TICK, heading};
@@ -92,6 +93,7 @@ pub struct Session {
     pub notice: Option<String>,
     /// The players clicked "Start over" one time.
     pub asks_reset: bool,
+    pub updates: Updates,
     pressed: HashSet<KeyCode>,
     random: Random,
     clock: f32,
@@ -127,6 +129,7 @@ impl Session {
             draft: String::new(),
             notice: None,
             asks_reset: false,
+            updates: Updates::default(),
             pressed: HashSet::new(),
             random: Random::from_system(),
             clock: 0.0,
@@ -136,6 +139,23 @@ impl Session {
         };
         session.start_demo();
         session
+    }
+
+    // Updates
+
+    /// The message about a new version. It shows only on the start screen, and it waits until nobody types.
+    pub fn update(&self) -> Option<Step> {
+        let is_free = self.phase == Phase::Players && self.naming.is_none() && self.capture.is_none();
+        is_free.then(|| self.updates.step()).filter(|step| *step != Step::None)
+    }
+
+    /// The game does not show this version again, but it shows the version after it.
+    pub fn skip_update(&mut self) {
+        if let Step::Ready(release) = self.updates.step() {
+            self.settings.skipped_version = Some(release.version);
+        }
+        self.updates.close();
+        self.tap();
     }
 
     // Players
@@ -374,6 +394,13 @@ impl Session {
         }
         let is_main = code == KeyCode::Space || ENTER.contains(&code);
         let is_escape = code == KeyCode::Escape;
+        // Only a click starts an update, because a child can press a key by accident.
+        if let Some(step) = self.update() {
+            if is_escape && step != Step::Installed {
+                self.updates.close();
+            }
+            return true;
+        }
         match self.phase {
             Phase::Players if is_main => self.show_biome(),
             Phase::Garage(_) if is_main || is_escape => self.show_players(),

@@ -8,6 +8,7 @@ use crate::palette::palette;
 use crate::session::{Capture, Message, Phase, Session, Tab};
 use crate::settings::{Action, Player, Role};
 use crate::shapes::{Rgb, hex};
+use crate::update::Step;
 use egui::text::{CCursor, CCursorRange, LayoutJob, TextFormat};
 use egui::text_edit::TextEditState;
 use egui::{Align2, Color32, CornerRadius, CursorIcon, Frame, Galley, Id, Margin, Pos2, Rect, Response, Role as Kind, Sense, Shadow, Shape, Stroke, StrokeKind, TextEdit, TextureId, Ui, Vec2, WidgetInfo, pos2, vec2};
@@ -75,7 +76,12 @@ fn spot(rect: Rect, x: f32, y: f32) -> Pos2 {
 impl Kit<'_> {
     fn show(&mut self, session: &mut Session) {
         match session.phase {
-            Phase::Players => self.players(session),
+            Phase::Players => {
+                self.players(session);
+                if let Some(step) = session.update() {
+                    self.update(session, step);
+                }
+            }
             Phase::Garage(player) => self.garage(session, player),
             Phase::Biome => self.biome(session),
             Phase::Racing => self.race(session),
@@ -255,6 +261,70 @@ impl Kit<'_> {
         }
         if self.quiet_button(at(1252.0, y) - vec2(width + 12.0 * k, 0.0), Side::Right, "Full screen").0 {
             self.wish = Some(Wish::FullScreen);
+        }
+    }
+
+    /// The sign about a new version of the game. It covers the start screen.
+    fn update(&mut self, session: &mut Session, step: Step) {
+        let k = self.k;
+        // The controls below the sign must not get the clicks.
+        self.ui.interact(self.area, self.ui.scope_id().with("cover"), Sense::click_and_drag());
+        self.shade(0.5);
+        let center = self.area.center();
+        self.sign(Rect::from_center_size(center, vec2(680.0, 340.0) * k), YELLOW, INK);
+        let title = |text: &str| {
+            self.text(center - vec2(0.0, 104.0) * k, Side::Center, text, Type::Slab, self.fitted(text, Type::Slab, 46.0 * k, 600.0 * k), paint(INK, 1.0));
+        };
+        let line = |text: &str| self.paragraph(center - vec2(0.0, 62.0) * k, text, 19.0 * k, 580.0 * k, paint(INK, 1.0), true);
+        match step {
+            Step::None => {}
+            Step::Ready(release) => {
+                title(&format!("{} {} is here", crate::NAME, release.version));
+                let can_install = session.updates.can_install();
+                line(&if can_install {
+                    format!("You have version {}. The update keeps your progress.", env!("CARGO_PKG_VERSION"))
+                } else {
+                    format!("You have version {}. Get the new one from our page.", env!("CARGO_PKG_VERSION"))
+                });
+                if self.main_button(center + vec2(0.0, 34.0) * k, if can_install { "Update" } else { "Open the page" }) {
+                    if can_install { session.updates.install() } else { session.updates.open_page() }
+                }
+                // The two small buttons together are in the center.
+                let half = |text| self.width(text, Type::Heavy, 17.0 * k) / 2.0;
+                let middle = center + vec2(half("Skip this version") - half("Later"), 122.0 * k);
+                if self.quiet_button(middle - vec2(6.0 * k, 0.0), Side::Right, "Skip this version").0 {
+                    session.skip_update();
+                }
+                if self.quiet_button(middle + vec2(6.0 * k, 0.0), Side::Left, "Later").0 {
+                    session.updates.close();
+                }
+            }
+            Step::Loading(part) => {
+                title("The new version is on its way");
+                line("The game starts again when it is ready.");
+                let bar = Rect::from_center_size(center + vec2(0.0, 24.0) * k, vec2(520.0, 34.0) * k);
+                self.fill(bar, 17.0 * k, paint(INK, 0.18));
+                let width = (bar.width() * part).max(bar.height());
+                self.fill(Rect::from_min_size(bar.min, vec2(width, bar.height())), 17.0 * k, paint(GREEN, 1.0));
+                self.frame(bar, 17.0 * k, 3.0 * k, paint(INK, 1.0));
+                if self.quiet_button(center + vec2(0.0, 122.0) * k, Side::Center, "Stop").0 {
+                    session.updates.close();
+                }
+            }
+            Step::Installed => {
+                title("The new version is ready");
+                line("The game starts again now.");
+            }
+            Step::Failed(problem) => {
+                title("The update did not work");
+                line(&problem);
+                if self.main_button(center + vec2(0.0, 34.0) * k, "Open the page") {
+                    session.updates.open_page();
+                }
+                if self.quiet_button(center + vec2(0.0, 122.0) * k, Side::Center, "Later").0 {
+                    session.updates.close();
+                }
+            }
         }
     }
 

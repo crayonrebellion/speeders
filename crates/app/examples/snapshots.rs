@@ -9,6 +9,7 @@ use speeders::screen::{Interface, Screen};
 use speeders::session::{Phase, Session};
 use speeders::settings::{Key, Role, Store};
 use speeders::ui;
+use speeders::update::{Place, Release, Step, Updates};
 use speeders_audio::Audio;
 use speeders_rules::{Bot, Phase as RacePhase, Power, RaceId, TICK};
 use std::path::PathBuf;
@@ -149,6 +150,25 @@ fn main() {
         s.press(code, Meaning::Character(letter.into()));
     }
     assert!(s.session.capture.is_none() && s.session.settings.players[0].keys[2].code == KeyCode::KeyC);
+
+    // The sign about a new version. The keys do not start a race or an update.
+    s.session.updates.set(Step::Ready(Release { version: "9.8.7".into(), ..Default::default() }));
+    s.shoot("02-update-page");
+    s.space();
+    assert_eq!(s.session.phase, Phase::Players);
+    s.click(640.0 + 90.0, 430.0 + 122.0);
+    assert_eq!(s.session.updates.step(), Step::None);
+    s.session.updates = Updates::new("", Place::Installed, PathBuf::new());
+    s.session.updates.set(Step::Ready(Release { version: "9.8.7".into(), ..Default::default() }));
+    s.shoot("02-update-ready");
+    s.click(640.0 - 40.0, 430.0 + 122.0);
+    assert_eq!((s.session.updates.step(), s.session.settings.skipped_version.as_deref()), (Step::None, Some("9.8.7")));
+    s.session.updates.set(Step::Loading(0.4));
+    s.shoot("02-update-loading");
+    s.session.updates.set(Step::Failed("The download stopped. Look at your internet connection, and try again.".into()));
+    s.shoot("02-update-failed");
+    s.click(640.0, 430.0 + 122.0);
+    assert_eq!(s.session.updates.step(), Step::None);
 
     // The garage
     s.click(28.0 + 360.0, 164.0 + 40.0);

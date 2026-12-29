@@ -19,6 +19,10 @@ egui-wgpu = { version = "0.38", default-features = false }
 egui-winit = { version = "0.38", default-features = false, features = ["clipboard", "wayland", "x11"] }
 image = { version = "0.25", default-features = false, features = ["png"] }
 pollster = "1.0"
+# These three packages are only for the updates. "ring" is the smaller one of the two packages with the cryptography.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.11"
+ureq = { version = "3.6", default-features = false, features = ["platform-verifier", "rustls-no-provider"] }
 wgpu = "30"
 winit = { version = "0.30", features = ["serde"] }
 
