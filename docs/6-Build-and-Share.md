@@ -32,7 +32,7 @@ Run these commands on a Mac with Apple silicon. They write the files to the fold
 | `cargo run -p speeders --example icon` | Draws the icons of the game again |
 | `python3 packaging/licenses.py` | Makes the page with the licenses again. Run it after each change of `Cargo.lock`. It stops if a library has an unknown license. |
 
-The option `--notarize` uses the saved sign-in for `notarytool` with the name `teamcraft`. The Mac must stay unlocked during the check.
+The option `--notarize` uses the saved sign-in for `notarytool` with the name `crayonrebellion`. The Mac must stay unlocked during the check.
 
 The tests for Linux and Windows run in a container, and Wine runs the Windows programs there. These tests use only ARM programs, because the processor of the Mac is ARM too. The Intel files have the same code, but no test runs them. Wine is not the real Windows. It does not test the graphics or the sound output. Start a new version one time on a Windows computer with an Intel or AMD processor before you share it.
 
@@ -94,8 +94,6 @@ GitHub Actions costs money, so nothing starts automatically. To make the five fi
 | --- | --- |
 | `the program imports private functions` | A new version of a library uses a private function of macOS. Look at the end of `crates/app/src/mac.rs` for the solution. |
 | The check by Apple has the status `Invalid` | Run `xcrun notarytool log <id>` with the API key to see the reason. |
-
-Teamcraft and Loose Threads have the same build scripts and the same workflow. Keep the three games equal.
 
 ## Tools of this game
 
