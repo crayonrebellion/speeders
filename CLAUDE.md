@@ -46,7 +46,7 @@ packaging/test.sh [macos] [linux] [windows]
 
 ## Keep the three games equal
 
-Glimmerdeep, Loose Threads, and Speeders have the same folders, scripts, and documents. Only the things that belong to one game can be different. When you change one of these files, make the same change in the other two games:
+Teamcraft, Loose Threads, and Speeders have the same folders, scripts, and documents. Only the things that belong to one game can be different. When you change one of these files, make the same change in the other two games:
 
 - `.dockerignore`, `.gitattributes`, `.gitignore`, and `.github/workflows/release.yml`
 - `packaging/Dockerfile`, `packaging/build.sh`, `packaging/test.sh`, and `packaging/licenses.py`
