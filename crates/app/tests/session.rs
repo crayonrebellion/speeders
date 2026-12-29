@@ -1,9 +1,11 @@
 //! Tests of the complete game without a window and without sound.
 
+use speeders::camera::flight;
+use speeders::renderer::picture_size;
 use speeders::session::{Phase, Session};
 use speeders::settings::{Action, Key, Role, Settings, Store};
 use speeders_audio::Audio;
-use speeders_rules::{Bot, Power, RaceId, TICK};
+use speeders_rules::{Bot, Power, Race, RaceId, TICK};
 use winit::keyboard::{Key as Meaning, KeyCode, NamedKey};
 
 fn session() -> Session {
@@ -135,4 +137,23 @@ fn a_new_start_needs_two_clicks() {
     assert_eq!(s.settings.progress.last_open(), 1);
     s.reset_progress();
     assert_eq!(s.settings.progress.last_open(), 0);
+}
+
+#[test]
+fn the_camera_behind_the_menus_moves_without_jumps() {
+    for biome in 0..10 {
+        let race = Race::new(RaceId::new(biome, 0), &[], 1);
+        let eyes: Vec<_> = (0..3600).map(|i| flight(&race, i as f32 / 60.0).eye).collect();
+        for pair in eyes.windows(2) {
+            let step = pair[0].distance(pair[1]);
+            assert!((0.1..0.3).contains(&step), "The camera moves {step} m in one picture in biome {}.", biome + 1);
+        }
+    }
+}
+
+#[test]
+fn only_a_very_large_window_gets_a_smaller_picture() {
+    assert_eq!(picture_size((2880, 1726)), (2880, 1726));
+    assert_eq!(picture_size((5120, 2880)), (3200, 1800));
+    assert_eq!(picture_size((1, 1)), (1, 1));
 }

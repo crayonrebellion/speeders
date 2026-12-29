@@ -12,6 +12,7 @@ use speeders_rules::{Biome, Car, CarKind, ItemKind, Land, PatchKind, PropKind, R
 use std::collections::{BTreeMap, HashMap};
 use std::ops::Range;
 use std::time::Instant;
+use wgpu::util::{TextureBlitter, TextureBlitterBuilder};
 use wgpu::*;
 
 pub const SAMPLES: u32 = 4;
@@ -19,6 +20,8 @@ const DEPTH: TextureFormat = TextureFormat::Depth32Float;
 const SHADOW_SIDE: u32 = 4096;
 /// The size of the picture for the garage. It has six cells, or one large picture.
 pub const ROOM: (u32, u32) = (1560, 1040);
+/// The largest number of pixels in the 3D picture. More pixels take too much time on a large screen.
+const PIXELS: f32 = 3200.0 * 1800.0;
 /// The largest number of views: six players and six rooms.
 const VIEWS: usize = 12;
 const VIEW_STRIDE: u64 = 1024;
@@ -164,29 +167,39 @@ impl Crowd {
     }
 }
 
+/// Selects the size of the 3D picture for a window. The picture in a very large window has fewer pixels than the window.
+pub fn picture_size((width, height): (u32, u32)) -> (u32, u32) {
+    let scale = (PIXELS / (width as f32 * height as f32)).sqrt().min(1.0);
+    let side = |pixels: u32| ((pixels as f32 * scale).round() as u32).max(1);
+    (side(width), side(height))
+}
+
 /// The textures that have the size of a picture.
 struct Targets {
     size: (u32, u32),
+    /// The finished picture, when it is smaller than the window.
+    small: Option<TextureView>,
     color: TextureView,
     depth: TextureView,
 }
 
 impl Targets {
-    fn new(device: &Device, format: TextureFormat, size: (u32, u32)) -> Self {
-        let make = |format, label| {
+    fn new(device: &Device, format: TextureFormat, size: (u32, u32), is_small: bool) -> Self {
+        let make = |format, label, sample_count, usage| {
             let texture = device.create_texture(&TextureDescriptor {
                 label: Some(label),
                 size: Extent3d { width: size.0, height: size.1, depth_or_array_layers: 1 },
                 mip_level_count: 1,
-                sample_count: SAMPLES,
+                sample_count,
                 dimension: TextureDimension::D2,
                 format,
-                usage: TextureUsages::RENDER_ATTACHMENT,
+                usage: TextureUsages::RENDER_ATTACHMENT | usage,
                 view_formats: &[],
             });
             texture.create_view(&Default::default())
         };
-        Self { size, color: make(format, "color"), depth: make(DEPTH, "depth") }
+        let small = is_small.then(|| make(format, "small picture", 1, TextureUsages::TEXTURE_BINDING));
+        Self { size, small, color: make(format, "color", SAMPLES, TextureUsages::empty()), depth: make(DEPTH, "depth", SAMPLES, TextureUsages::empty()) }
     }
 }
 
@@ -244,6 +257,7 @@ pub struct Renderer {
     clear: RenderPipeline,
     puffs: RenderPipeline,
     shade: RenderPipeline,
+    copier: TextureBlitter,
     view_buffer: Buffer,
     view_group: BindGroup,
     shadow_group: BindGroup,
@@ -361,6 +375,7 @@ impl Renderer {
             clear,
             puffs,
             shade,
+            copier: TextureBlitterBuilder::new(device, format).sample_type(FilterMode::Linear).build(),
             view_buffer,
             view_group,
             shadow_group,
@@ -395,7 +410,8 @@ impl Renderer {
     }
 
     /// Sends the scene to the device, and draws the shadows and the garage. Call `draw` after this.
-    pub fn prepare(&mut self, device: &Device, queue: &Queue, encoder: &mut CommandEncoder, scene: &Scene, size: (u32, u32)) {
+    /// The size of the picture comes from `picture_size`.
+    pub fn prepare(&mut self, device: &Device, queue: &Queue, encoder: &mut CommandEncoder, scene: &Scene, size: (u32, u32), window: (u32, u32)) {
         let colors = palette(scene.race.course.biome);
         let is_new = self.world != Some(scene.world);
         if is_new {
@@ -422,8 +438,9 @@ impl Renderer {
         if !scene.rooms.is_empty() {
             self.draw_rooms(device, queue, encoder, &scene.rooms, time);
         }
-        if self.targets.as_ref().is_none_or(|t| t.size != size) {
-            self.targets = Some(Targets::new(device, self.format, size));
+        let is_small = size != window;
+        if self.targets.as_ref().is_none_or(|t| t.size != size || t.small.is_some() != is_small) {
+            self.targets = Some(Targets::new(device, self.format, size, is_small));
         }
     }
 
@@ -578,8 +595,15 @@ impl Renderer {
     }
 
     /// Draws all the parts of the screen. The areas between them stay black.
-    pub fn draw(&self, encoder: &mut CommandEncoder, target: &TextureView) {
+    pub fn draw(&self, device: &Device, encoder: &mut CommandEncoder, target: &TextureView) {
         let Some(targets) = &self.targets else { return };
+        self.draw_views(encoder, targets, targets.small.as_ref().unwrap_or(target));
+        if let Some(small) = &targets.small {
+            self.copier.copy(device, encoder, small, target);
+        }
+    }
+
+    fn draw_views(&self, encoder: &mut CommandEncoder, targets: &Targets, target: &TextureView) {
         let mut pass = begin(encoder, targets, target, Color::BLACK);
         for (i, area) in self.views.iter().enumerate() {
             let limit = |x: f32, size: u32| x.round().clamp(0.0, size as f32);
@@ -646,7 +670,7 @@ impl Renderer {
             };
             queue.write_buffer(&self.view_buffer, VIEW_STRIDE * (6 + i as u64), bytes_of(&view));
         }
-        let targets = self.room_targets.get_or_insert_with(|| Targets::new(device, self.format, ROOM));
+        let targets = self.room_targets.get_or_insert_with(|| Targets::new(device, self.format, ROOM, false));
         let mut pass = begin(encoder, targets, &self.room, Color::TRANSPARENT);
         for i in 0..rides.len().min(6) {
             let (x, y) = ((i % 3) as f32 * width, (i / 3) as f32 * height);

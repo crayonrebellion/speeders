@@ -102,5 +102,5 @@ Glimmerdeep and Loose Threads have the same build scripts and the same workflow.
 | Command | Result |
 | --- | --- |
 | `cargo run -p speeders --example snapshots -- <folder>` | Clicks through the game without a window, and writes an image of each screen |
-| `cargo run -p speeders --example snapshots -- <folder> speed` | Measures the time of a picture with six views |
+| `cargo run -p speeders --example snapshots -- <folder> speed` | Measures the time of a picture with six views, and the time in a full screen |
 | `cargo run --release -p speeders-rules --example balance` | Races bots on all tracks, and calculates the times to beat again |
