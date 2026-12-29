@@ -14,6 +14,7 @@ pub mod session;
 pub mod settings;
 pub mod shapes;
 pub mod ui;
+pub mod update;
 pub mod window;
 
 /// The name of the game. Change it here, and the window and the menus change too.

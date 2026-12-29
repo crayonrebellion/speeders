@@ -106,6 +106,8 @@ pub struct Settings {
     pub music_on: bool,
     pub sound_on: bool,
     pub window: Option<Place>,
+    /// The players do not want this new version of the game.
+    pub skipped_version: Option<String>,
 }
 
 impl Default for Settings {
@@ -131,6 +133,7 @@ impl Default for Settings {
             music_on: true,
             sound_on: true,
             window: None,
+            skipped_version: None,
         }
     }
 }
