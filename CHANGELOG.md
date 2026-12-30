@@ -36,6 +36,6 @@ This file lists the important changes to Speeders. The newest version is at the 
 
 - The Mac app needs macOS 14 or later.
 
-[Unreleased]: https://github.com/vucetica/speeders/compare/v0.2.0...main
-[0.2.0]: https://github.com/vucetica/speeders/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/vucetica/speeders/releases/tag/v0.1.0
+[Unreleased]: https://github.com/crayonrebellion/speeders/compare/v0.2.0...main
+[0.2.0]: https://github.com/crayonrebellion/speeders/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/crayonrebellion/speeders/releases/tag/v0.1.0
