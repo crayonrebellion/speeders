@@ -52,18 +52,18 @@ Do these steps for each release:
 
 1. Change `version` in `Cargo.toml`, and run `cargo check` to update `Cargo.lock`. Also update `CHANGELOG.md`.
 2. Run `packaging/test.sh`. All tests must pass on the three systems.
-3. Put the change on `main`.
-4. Open the page [Actions](https://github.com/vucetica/speeders/actions/workflows/release.yml) on GitHub.
-5. Click **Run workflow**, and select **Make a release**. Then click the green button **Run workflow**.
-6. Wait about 15 minutes. The files are then on the page [Releases](https://github.com/vucetica/speeders/releases).
+3. Put the change on `main`. The new version starts the release automatically.
+4. Wait about 15 minutes. The files are then on the page [Releases](https://github.com/crayonrebellion/speeders/releases).
 
-This command does the same as steps 4 and 5:
+The page [Actions](https://github.com/crayonrebellion/speeders/actions/workflows/release.yml) shows the progress. If GitHub had no free computer for a job, open the run and click **Re-run failed jobs**.
+
+A change without a new version makes no release. To start a release by hand, click **Run workflow** on the page Actions, and select **Make a release**. This command does the same:
 
 ```bash
-gh workflow run release.yml --repo vucetica/speeders -f release=true
+gh workflow run release.yml --repo crayonrebellion/speeders -f release=true
 ```
 
-A tag such as `v1.2.0` on `main` also starts a release. The workflow stops if the version already has a release, or if the tag and the version in `Cargo.toml` are different.
+A tag such as `v1.2.0` on `main` also starts a release. The workflow makes no release if the version already has one, or if the tag and the version in `Cargo.toml` are different.
 
 ## Updates
 
@@ -96,7 +96,7 @@ The newest certificate ends on 2028-01-27. Make a new one before this date, and 
 
 ## Builds without a release
 
-GitHub Actions costs money, so nothing starts automatically. To make the four files without a release, click **Run workflow** and do not select **Make a release**. The files are at the end of the page of the run, below **Artifacts**, for 30 days.
+Only a new version starts the workflow automatically, and GitHub does not run the tests. To make the four files without a release, click **Run workflow** on the page Actions, and do not select **Make a release**. The files are at the end of the page of the run, below **Artifacts**, for 30 days.
 
 ## Problems
 
